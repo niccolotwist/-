@@ -1,34 +1,477 @@
-헤지표지분석기
-한·일 온라인 북리뷰 · 수사구조이론 기반 헤지 표현 및 불손 완화 기능 분석
-헤지 분류: Hyland(1998) + 박양순(2024) 재구성 · 불손 완화: 김태나(2011) Leech 불손 격률 연계 · 김소랑(2025)
-Anthropic API 키
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>헤지표지분석기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f7f5f0;--bg2:#eeeae0;--surface:#fffef9;
+  --border:#d8d3c8;--border2:#c5bfb0;
+  --text:#1a1714;--text2:#5a554e;--text3:#8a847a;
+  --accent:#3d4f2e;--accent2:#5a7040;--accent-light:#dde8d0;
+  --nucleus:#2c3e50;--nucleus-bg:#e8ecf0;--satellite-bg:#f0ece4;
+  --move:#2a3d6b;--move-bg:#e8edf5;
+  --h1:#4a6741;--h1-bg:#eaf2e8;--h2:#5a6b2a;--h2-bg:#f0f2e0;
+  --h3:#6b4f2a;--h3-bg:#f5ede0;--h4:#2a4f6b;--h4-bg:#e0edf5;
+  --h5:#6b2a50;--h5-bg:#f5e0ec;--imp:#7a2a2a;--imp-bg:#fce8e8;
+  --radius:6px;--radius-lg:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.7;}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:1.5rem 2rem;}
+header h1{font-family:'Noto Serif KR',serif;font-size:20px;font-weight:600;color:var(--accent);letter-spacing:-0.3px;margin-bottom:2px;}
+.subtitle{font-size:11px;color:var(--text3);}
+.theory-note{font-size:11px;color:var(--text3);margin-top:6px;padding-top:6px;border-top:1px solid var(--border);}
+.container{max-width:940px;margin:0 auto;padding:2rem 1.5rem;}
+.api-banner{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1.5rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.api-banner label{font-size:12px;color:var(--text2);white-space:nowrap;}
+.api-banner input{flex:1;min-width:200px;padding:6px 10px;font-size:13px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;}
+.api-banner input:focus{outline:none;border-color:var(--accent);}
+.api-note{font-size:11px;color:var(--text3);width:100%;}
+.legend{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1.5rem;}
+.legend-title{font-size:11px;font-weight:500;color:var(--text2);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.legend-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.legend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:6px;}
+.legend-item{padding:7px 10px;border-radius:var(--radius);font-size:11px;line-height:1.6;}
+.legend-item strong{display:block;font-size:12px;margin-bottom:1px;}
+.li1{background:var(--h1-bg);color:var(--h1);}.li2{background:var(--h2-bg);color:var(--h2);}
+.li3{background:var(--h3-bg);color:var(--h3);}.li4{background:var(--h4-bg);color:var(--h4);}
+.li5{background:var(--h5-bg);color:var(--h5);}.li-imp{background:var(--imp-bg);color:var(--imp);}
+.batch-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.5rem;}
+.batch-card > .batch-label{display:block;font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:500;}
+.batch-top{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;}
+.lang-select{display:flex;gap:8px;}
+.lang-btn{padding:4px 14px;font-size:12px;border-radius:20px;cursor:pointer;border:1px solid var(--border2);background:var(--bg);color:var(--text2);font-family:'Noto Sans KR',sans-serif;transition:all 0.15s;}
+.lang-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.batch-hint{font-size:11px;color:var(--text3);}
+.review-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+.review-row{display:flex;gap:8px;align-items:flex-start;}
+.review-num{font-size:11px;color:var(--text3);padding-top:10px;min-width:20px;text-align:right;flex-shrink:0;}
+.review-row textarea{flex:1;padding:8px 10px;font-size:13px;line-height:1.7;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;resize:vertical;min-height:72px;}
+.review-row textarea:focus{outline:none;border-color:var(--accent2);}
+.btn-del{padding:4px 8px;font-size:12px;border-radius:var(--radius);cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text3);margin-top:6px;flex-shrink:0;}
+.btn-del:hover{background:#fee;color:var(--imp);border-color:#e0b0b0;}
+.batch-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
+button{padding:7px 16px;font-size:13px;border-radius:var(--radius);cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all 0.15s;}
+.btn-primary{background:var(--accent);color:#fff;border:1px solid var(--accent);}
+.btn-primary:hover{background:var(--accent2);border-color:var(--accent2);}
+.btn-primary:disabled{opacity:0.5;cursor:not-allowed;}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2);}
+.btn-ghost:hover{background:var(--bg2);}
+.btn-csv{background:#2a5a2a;color:#fff;border:1px solid #2a5a2a;}
+.btn-csv:hover{background:#3a6a3a;}
+.btn-csv:disabled{opacity:0.4;cursor:not-allowed;}
+.status{font-size:12px;color:var(--text3);}
+.progress-wrap{margin:8px 0;display:none;}
+.progress-bar-bg{height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.progress-bar{height:100%;background:var(--accent);border-radius:2px;transition:width 0.3s;width:0%;}
+.progress-label{font-size:11px;color:var(--text3);margin-top:4px;}
+.summary-stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem;}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;min-width:80px;}
+.stat-n{font-size:22px;font-weight:500;color:var(--accent);font-family:'Noto Serif KR',serif;}
+.stat-l{font-size:11px;color:var(--text3);margin-top:2px;}
+.stat-imp .stat-n{color:var(--imp);}
+.results-title{font-family:'Noto Serif KR',serif;font-size:15px;color:var(--accent);margin-bottom:1rem;}
+.review-result{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:1rem;overflow:hidden;}
+.review-result-header{padding:10px 14px;background:var(--accent-light);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;}
+.review-result-title{font-size:13px;font-weight:500;color:var(--accent);}
+.review-result-badges{display:flex;gap:6px;}
+.review-result-body{padding:14px;display:none;}
+.review-result-body.open{display:block;}
+.tag{font-size:11px;padding:2px 8px;border-radius:3px;border:1px solid;display:inline-flex;align-items:center;gap:3px;}
+.tag-nucleus{background:var(--nucleus-bg);color:var(--nucleus);border-color:#b0bcc8;}
+.tag-satellite{background:var(--satellite-bg);color:#5a4a2a;border-color:#c8bca8;}
+.tag-move{background:var(--move-bg);color:var(--move);border-color:#b0bcd8;}
+.tag-h1{background:var(--h1-bg);color:var(--h1);border-color:#b8d4b5;}
+.tag-h2{background:var(--h2-bg);color:var(--h2);border-color:#ccd4a0;}
+.tag-h3{background:var(--h3-bg);color:var(--h3);border-color:#d4c0a0;}
+.tag-h4{background:var(--h4-bg);color:var(--h4);border-color:#a0bcd4;}
+.tag-h5{background:var(--h5-bg);color:var(--h5);border-color:#d4a0bc;}
+.tag-imp{background:var(--imp-bg);color:var(--imp);border-color:#e0b0b0;}
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1rem;}
+.tab{padding:7px 16px;font-size:12px;background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--text3);cursor:pointer;}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:500;}
+.edu-list{display:flex;flex-direction:column;gap:8px;}
+.edu-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;}
+.edu-header{display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;}
+.edu-num{font-size:10px;font-weight:500;background:var(--accent-light);color:var(--accent);padding:2px 7px;border-radius:3px;}
+.edu-text{font-size:13px;line-height:1.7;color:var(--text);margin-bottom:6px;}
+.edu-meta{display:flex;gap:5px;flex-wrap:wrap;}
+.pol-list{display:flex;flex-direction:column;}
+.pol-item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.pol-item:last-child{border-bottom:none;}
+.pol-edu-badge{font-size:10px;background:var(--accent-light);color:var(--accent);padding:2px 7px;border-radius:3px;white-space:nowrap;flex-shrink:0;margin-top:1px;}
+.pol-marker{font-weight:500;color:#6b3a2a;margin-bottom:3px;}
+.pol-function{font-size:11px;color:var(--text3);margin-top:2px;}
+.pol-basis{font-size:10px;color:var(--text3);margin-top:2px;font-style:italic;border-left:2px solid var(--border2);padding-left:7px;}
+.pol-imp{font-size:10px;color:var(--imp);margin-top:4px;padding:3px 7px;background:var(--imp-bg);border-radius:3px;}
+.empty{text-align:center;color:var(--text3);padding:2rem 1rem;font-size:13px;}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin-right:6px;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg);}}
+footer{text-align:center;padding:2rem;font-size:11px;color:var(--text3);border-top:1px solid var(--border);margin-top:3rem;line-height:2;}
+</style>
+</head>
+<body>
 
-키는 이 페이지 내에서만 사용되며 어디에도 전송·저장되지 않습니다.
-헤지 표현 분류 체계
-H1 판단 유보형
-~인 것 같다, ~싶다 / みたいだ
-H2 완화 부사형
-좀/조금, 약간 / ちょっと, なんか
-H3 불확실성 표지형
-아마, 어쩌면 / たぶん, かもしれない
-H4 인용·객관화형
-~고 하다 / ~という, ~って感じ
-H5 자격 낮추기형 *
-개인적으로는, 잘 모르지만
-* 김소랑(2025) 추가
-불손 완화 기능 †
-FTA 완화 목적 헤지
-† 김태나(2011) 연계
-북리뷰 입력 (여러 건 가능 — 1건씩 순서대로 자동 분석)
-한국어
-日本語
-리뷰를 하나씩 입력칸에 넣으세요.
-1
-✕
-+ 리뷰 추가
-분석 시작
-CSV 다운로드
-전체 초기화
+<header>
+  <h1>헤지표지분석기</h1>
+  <div class="subtitle">한·일 온라인 북리뷰 · 수사구조이론 기반 헤지 표현 및 불손 완화 기능 분석</div>
+  <div class="theory-note">헤지 분류: Hyland(1998) + 박양순(2024) 재구성 · 불손 완화: 김태나(2011) Leech 불손 격률 연계 · 김소랑(2025)</div>
+</header>
 
-헤지표지분석기 · 한·일 북리뷰 담화 분석 도구
-Hyland(1998) + 박양순(2024) + 김태나(2011) 재구성 · Powered by Claude (Anthropic) · GitHub Pages
+<div class="container">
+
+  <div class="api-banner">
+    <label for="apiKey">Anthropic API 키</label>
+    <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off">
+    <span class="api-note">키는 이 페이지 내에서만 사용되며 어디에도 전송·저장되지 않습니다.</span>
+  </div>
+
+  <div class="legend">
+    <div class="legend-title">헤지 표현 분류 체계</div>
+    <div class="legend-grid">
+      <div class="legend-item li1"><strong>H1 판단 유보형</strong>~인 것 같다, ~싶다 / みたいだ</div>
+      <div class="legend-item li2"><strong>H2 완화 부사형</strong>좀/조금, 약간 / ちょっと, なんか</div>
+      <div class="legend-item li3"><strong>H3 불확실성 표지형</strong>아마, 어쩌면 / たぶん, かもしれない</div>
+      <div class="legend-item li4"><strong>H4 인용·객관화형</strong>~고 하다 / ~という, ~って感じ</div>
+      <div class="legend-item li5"><strong>H5 자격 낮추기형 *</strong>개인적으로는, 잘 모르지만<br><span style="font-size:10px;opacity:0.8">* 김소랑(2025) 추가</span></div>
+      <div class="legend-item li-imp"><strong>불손 완화 기능 †</strong>FTA 완화 목적 헤지<br><span style="font-size:10px;opacity:0.8">† 김태나(2011) 연계</span></div>
+    </div>
+  </div>
+
+  <div class="batch-card">
+    <span class="batch-label">북리뷰 입력 (여러 건 가능 — 1건씩 순서대로 자동 분석)</span>
+    <div class="batch-top">
+      <div class="lang-select">
+        <button class="lang-btn active" onclick="setLang('ko',this)">한국어</button>
+        <button class="lang-btn" onclick="setLang('ja',this)">日本語</button>
+      </div>
+      <span class="batch-hint">리뷰를 하나씩 입력칸에 넣으세요.</span>
+    </div>
+    <div class="review-list" id="reviewList">
+      <div class="review-row" data-id="1">
+        <span class="review-num">1</span>
+        <textarea placeholder="리뷰 텍스트를 입력하세요..."></textarea>
+        <button class="btn-del" onclick="delReview(this)">✕</button>
+      </div>
+    </div>
+    <div class="batch-actions">
+      <button class="btn-ghost" onclick="addReview()">+ 리뷰 추가</button>
+      <button class="btn-primary" id="analyzeBtn" onclick="startBatch()">분석 시작</button>
+      <button class="btn-csv" id="csvBtn" onclick="downloadCSV()" disabled>CSV 다운로드</button>
+      <button class="btn-ghost" onclick="clearAll()">전체 초기화</button>
+      <span class="status" id="statusMsg"></span>
+    </div>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar-bg"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-label" id="progressLabel"></div>
+    </div>
+  </div>
+
+  <div id="resultArea" style="display:none;">
+    <div class="results-title">분석 결과</div>
+    <div class="summary-stats" id="summaryStats"></div>
+    <div id="reviewResults"></div>
+  </div>
+
+</div>
+
+<footer>
+  헤지표지분석기 · 한·일 북리뷰 담화 분석 도구<br>
+  Hyland(1998) + 박양순(2024) + 김태나(2011) 재구성 · Powered by Claude (Anthropic) · GitHub Pages
+</footer>
+
+<script>
+var RST_RELATIONS = ['Elaboration','Contrast','Concession','Background','Evaluation','Evidence','Cause','Condition','Sequence','Restatement'];
+var MOVE_LABELS = ['도입','줄거리 요약','평가','추천/비추천','근거 제시','맺음말'];
+var FTA_TYPES = ['비판/평가절하','비교 폄하','부정적 감정 표현','의견 불일치','기대 위반 표명','비추천','기타'];
+var HEDGE_TYPES = {
+  'H1':{name:'판단 유보형',ko:'~인 것 같다, ~싶다, ~겠다, 느낌이다',ja:'みたいだ, ような気がする, らしい',cls:'tag-h1'},
+  'H2':{name:'완화 부사형',ko:'좀/조금/약간, 그냥, 다소, 거의, 정도',ja:'ちょっと, なんか, くらい, けっこう',cls:'tag-h2'},
+  'H3':{name:'불확실성 표지형',ko:'아마, 어쩌면, ~일지도, ~일 수 있다',ja:'たぶん, おそらく, かもしれない',cls:'tag-h3'},
+  'H4':{name:'인용·객관화형',ko:'~고 하다, ~라고들, ~다고 해요, ~대요',ja:'~という, ~って感じ, ~と思う',cls:'tag-h4'},
+  'H5':{name:'자격 낮추기형',ko:'개인적으로는, 제 기준엔, 잘 모르지만',ja:'私的には, よくわからないけど',cls:'tag-h5'}
+};
+
+var currentLang = 'ko';
+var allResults = [];
+var rowCount = 1;
+
+function setLang(lang, el) {
+  currentLang = lang;
+  var btns = document.querySelectorAll('.lang-btn');
+  for (var i=0;i<btns.length;i++) btns[i].classList.remove('active');
+  el.classList.add('active');
+}
+
+function addReview() {
+  rowCount++;
+  var list = document.getElementById('reviewList');
+  var row = document.createElement('div');
+  row.className = 'review-row';
+  row.setAttribute('data-id', rowCount);
+  row.innerHTML = '<span class="review-num">' + rowCount + '</span>' +
+    '<textarea placeholder="리뷰 텍스트를 입력하세요..."></textarea>' +
+    '<button class="btn-del" onclick="delReview(this)">✕</button>';
+  list.appendChild(row);
+  renumber();
+}
+
+function delReview(btn) {
+  var row = btn.parentNode;
+  row.parentNode.removeChild(row);
+  renumber();
+}
+
+function renumber() {
+  var rows = document.querySelectorAll('.review-row');
+  for (var i=0;i<rows.length;i++) {
+    rows[i].querySelector('.review-num').textContent = i+1;
+  }
+}
+
+function clearAll() {
+  if (!confirm('입력 내용과 분석 결과를 모두 초기화할까요?')) return;
+  var list = document.getElementById('reviewList');
+  list.innerHTML = '<div class="review-row" data-id="1"><span class="review-num">1</span><textarea placeholder="리뷰 텍스트를 입력하세요..."></textarea><button class="btn-del" onclick="delReview(this)">✕</button></div>';
+  rowCount = 1;
+  allResults = [];
+  document.getElementById('resultArea').style.display = 'none';
+  document.getElementById('csvBtn').disabled = true;
+  setStatus('');
+}
+
+function getReviews() {
+  var rows = document.querySelectorAll('.review-row');
+  var reviews = [];
+  for (var i=0;i<rows.length;i++) {
+    var text = rows[i].querySelector('textarea').value.trim();
+    if (text) reviews.push({idx: i+1, text: text});
+  }
+  return reviews;
+}
+
+function buildPrompt(text, lang, idx) {
+  var langLabel = lang==='ko' ? '한국어' : '일본어';
+  var safe = text.replace(/[\u0000-\u001F\u007F]/g,' ').replace(/"/g,"'").replace(/\\/g,'').trim();
+  var hg = Object.keys(HEDGE_TYPES).map(function(k){
+    var v = HEDGE_TYPES[k];
+    return k+'('+v.name+'): 예시: '+(lang==='ko'?v.ko:v.ja);
+  }).join(' | ');
+  return '다음 '+langLabel+' 온라인 북리뷰(리뷰번호 '+idx+')를 RST 기반으로 분석해줘.\n\n텍스트: '+safe+'\n\n'+
+    '헤지 분류(Hyland 1998 + 박양순 2024 재구성, 김소랑 2025): '+hg+'\n\n'+
+    '불손 완화 기능(김태나 2011): 각 헤지 표지에 impoliteness_mitigation(true/false)와 fta_type('+FTA_TYPES.join('/')+'/해당없음) 판단.\n\n'+
+    '주의: 말줄임표 결합 감정어 헤지 아님. 단순 감정 표현 헤지 아님. 반사실적 과장 헤지 아님. EDU 최대 12개.\n\n'+
+    '응답: 유효한 JSON 하나만. { 로 시작 } 로 끝. 백틱 금지. 속성명 큰따옴표. 문자열 내 큰따옴표 금지.\n\n'+
+    '형식: {"review_idx":'+idx+',"edus":[{"id":1,"text":"텍스트","role":"nucleus 또는 satellite","move":"'+MOVE_LABELS.join('/')+'","hedge_markers":[{"text":"표지","type":"H1~H5"}]}],"relations":[{"nucleus":1,"satellite":2,"relation":"'+RST_RELATIONS.join('/')+'","description":"설명"}],"politeness_summary":[{"marker":"표지","type":"H1~H5","type_name":"유형명","edu_id":1,"function":"기능","basis":"근거","impoliteness_mitigation":true,"fta_type":"FTA유형"}]}';
+}
+
+function analyzeOne(apiKey, text, lang, idx) {
+  return fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 4000,
+      messages: [{role:'user', content: buildPrompt(text, lang, idx)}]
+    })
+  }).then(function(res) {
+    if (!res.ok) return res.json().then(function(e){throw new Error(e.error?e.error.message:'HTTP '+res.status);});
+    return res.json();
+  }).then(function(data) {
+    var raw = data.content.map(function(c){return c.text||'';}).join('');
+    var san = raw.replace(/[\u0000-\u0009\u000B\u000C\u000E-\u001F\u007F]/g,' ').replace(/\r?\n/g,' ');
+    var cl = san.replace(/```json|```/g,'').trim();
+    var s = cl.indexOf('{'), e = cl.lastIndexOf('}');
+    if (s===-1||e===-1) throw new Error('JSON을 찾을 수 없습니다.');
+    return JSON.parse(cl.slice(s,e+1));
+  });
+}
+
+function sleep(ms) { return new Promise(function(r){setTimeout(r,ms);}); }
+
+async function startBatch() {
+  var apiKey = document.getElementById('apiKey').value.trim();
+  if (!apiKey) { setStatus('API 키를 입력해주세요.'); return; }
+  var reviews = getReviews();
+  if (!reviews.length) { setStatus('리뷰를 입력해주세요.'); return; }
+
+  var btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  allResults = [];
+  document.getElementById('csvBtn').disabled = true;
+  document.getElementById('resultArea').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'block';
+
+  for (var i=0; i<reviews.length; i++) {
+    var r = reviews[i];
+    setProgress(i, reviews.length, r.idx);
+    setStatus('<span class="spinner"></span>리뷰 '+r.idx+' 분석 중... ('+(i+1)+'/'+reviews.length+')');
+    try {
+      var result = await analyzeOne(apiKey, r.text, currentLang, r.idx);
+      result._originalText = r.text;
+      allResults.push(result);
+    } catch(err) {
+      allResults.push({review_idx:r.idx, _error:err.message, _originalText:r.text, edus:[], relations:[], politeness_summary:[]});
+    }
+    renderResults();
+    if (i < reviews.length-1) await sleep(1200);
+  }
+
+  setProgress(reviews.length, reviews.length, null);
+  setStatus('분석 완료 ✓ ('+reviews.length+'건)');
+  btn.disabled = false;
+  document.getElementById('csvBtn').disabled = false;
+  document.getElementById('progressWrap').style.display = 'none';
+}
+
+function setProgress(cur, tot, idx) {
+  var pct = tot>0 ? Math.round(cur/tot*100) : 0;
+  document.getElementById('progressBar').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = idx ? '리뷰 '+idx+' 분석 중... '+pct+'%' : '완료 100%';
+}
+
+function setStatus(msg) { document.getElementById('statusMsg').innerHTML = msg; }
+
+function renderResults() {
+  document.getElementById('resultArea').style.display = 'block';
+  var totalEdu=0, totalHedge=0, totalImp=0;
+  allResults.forEach(function(r){
+    if (r._error) return;
+    totalEdu += r.edus ? r.edus.length : 0;
+    var ps = r.politeness_summary||[];
+    totalHedge += ps.length;
+    totalImp += ps.filter(function(p){return p.impoliteness_mitigation;}).length;
+  });
+  document.getElementById('summaryStats').innerHTML =
+    '<div class="stat"><div class="stat-n">'+allResults.length+'</div><div class="stat-l">분석 리뷰</div></div>'+
+    '<div class="stat"><div class="stat-n">'+totalEdu+'</div><div class="stat-l">총 EDU</div></div>'+
+    '<div class="stat"><div class="stat-n">'+totalHedge+'</div><div class="stat-l">총 헤지 표지</div></div>'+
+    '<div class="stat stat-imp"><div class="stat-n">'+totalImp+'</div><div class="stat-l">불손 완화</div></div>';
+  var container = document.getElementById('reviewResults');
+  container.innerHTML = '';
+  allResults.forEach(function(r){ container.appendChild(buildCard(r)); });
+}
+
+function buildCard(r) {
+  var card = document.createElement('div');
+  card.className = 'review-result';
+  if (r._error) {
+    card.innerHTML = '<div class="review-result-header"><div class="review-result-title">리뷰 '+r.review_idx+'</div><span style="font-size:11px;color:var(--imp)">오류: '+r._error+'</span></div>';
+    return card;
+  }
+  var ps = r.politeness_summary||[];
+  var hc = ps.length;
+  var ic = ps.filter(function(p){return p.impoliteness_mitigation;}).length;
+  var preview = (r._originalText||'').slice(0,40);
+  var tabId = 'rv'+r.review_idx+'_'+Date.now();
+
+  var header = document.createElement('div');
+  header.className = 'review-result-header';
+  header.innerHTML = '<div class="review-result-title">리뷰 '+r.review_idx+' · '+preview+'...</div>'+
+    '<div class="review-result-badges">'+
+    '<span class="tag" style="background:var(--accent-light);color:var(--accent);border-color:#b8d4b5">헤지 '+hc+'</span>'+
+    (ic?'<span class="tag tag-imp">불손완화 '+ic+'</span>':'')+
+    '</div>';
+
+  var body = document.createElement('div');
+  body.className = 'review-result-body';
+  body.innerHTML =
+    '<div class="tabs">'+
+    '<button class="tab active" onclick="switchTab(\''+tabId+'\',\'edu\',this)">EDU 분석</button>'+
+    '<button class="tab" onclick="switchTab(\''+tabId+'\',\'pol\',this)">공손표지</button>'+
+    '</div>'+
+    '<div id="'+tabId+'-edu">'+buildEduHTML(r, ps)+'</div>'+
+    '<div id="'+tabId+'-pol" style="display:none">'+buildPolHTML(ps)+'</div>';
+
+  header.onclick = function(){ body.classList.toggle('open'); };
+  card.appendChild(header);
+  card.appendChild(body);
+  return card;
+}
+
+function switchTab(prefix, name, el) {
+  var tabs = el.closest('.tabs').querySelectorAll('.tab');
+  for (var i=0;i<tabs.length;i++) tabs[i].classList.remove('active');
+  el.classList.add('active');
+  var names = ['edu','pol'];
+  for (var j=0;j<names.length;j++) {
+    var el2 = document.getElementById(prefix+'-'+names[j]);
+    if (el2) el2.style.display = names[j]===name?'block':'none';
+  }
+}
+
+function buildEduHTML(r, ps) {
+  if (!r.edus||!r.edus.length) return '<div class="empty">EDU 없음</div>';
+  return '<div class="edu-list">'+r.edus.map(function(edu){
+    var markers = edu.hedge_markers||[];
+    var hasImp = ps.some(function(p){return p.edu_id===edu.id&&p.impoliteness_mitigation;});
+    return '<div class="edu-card">'+
+      '<div class="edu-header">'+
+      '<span class="edu-num">EDU '+edu.id+'</span>'+
+      '<span class="tag '+(edu.role==='nucleus'?'tag-nucleus':'tag-satellite')+'">'+edu.role+'</span>'+
+      '<span class="tag tag-move">'+edu.move+'</span>'+
+      (hasImp?'<span class="tag tag-imp">FTA완화</span>':'')+
+      '</div>'+
+      '<div class="edu-text">'+edu.text+'</div>'+
+      (markers.length?'<div class="edu-meta">'+markers.map(function(m){
+        return '<span class="tag '+(HEDGE_TYPES[m.type]?HEDGE_TYPES[m.type].cls:'')+'">'+(m.text||'')+'<em style="opacity:0.7;font-style:normal;margin-left:3px">'+m.type+'</em></span>';
+      }).join('')+'</div>':'')+
+      '</div>';
+  }).join('')+'</div>';
+}
+
+function buildPolHTML(ps) {
+  if (!ps||!ps.length) return '<div class="empty">헤지 표지 없음</div>';
+  return '<div class="pol-list">'+ps.map(function(p){
+    var t = HEDGE_TYPES[p.type]||{};
+    return '<div class="pol-item">'+
+      '<span class="pol-edu-badge">EDU '+p.edu_id+'</span>'+
+      '<div style="flex:1">'+
+      '<div class="pol-marker">'+p.marker+'</div>'+
+      '<div style="margin-bottom:3px"><span class="tag '+(t.cls||'')+'" style="font-size:10px">'+p.type+' '+(p.type_name||t.name||'')+'</span></div>'+
+      '<div class="pol-function">'+(p.function||'')+'</div>'+
+      '<div class="pol-basis">'+(p.basis||'—')+'</div>'+
+      (p.impoliteness_mitigation?'<div class="pol-imp">불손 완화: '+(p.fta_type||'—')+'</div>':'')+
+      '</div></div>';
+  }).join('')+'</div>';
+}
+
+function downloadCSV() {
+  if (!allResults.length) return;
+  var rows = [['리뷰번호','EDU번호','헤지표지','유형코드','유형명','불손완화여부','FTA유형','담화기능','분류근거','원문앞50자']];
+  allResults.forEach(function(r){
+    if (r._error) return;
+    var ps = r.politeness_summary||[];
+    if (!ps.length) { rows.push([r.review_idx,'','','','','','','','',esc((r._originalText||'').slice(0,50))]); return; }
+    ps.forEach(function(p){
+      var t = HEDGE_TYPES[p.type]||{};
+      rows.push([r.review_idx, p.edu_id, esc(p.marker||''), p.type, esc(p.type_name||t.name||''), p.impoliteness_mitigation?'TRUE':'FALSE', esc(p.fta_type||'해당없음'), esc(p.function||''), esc(p.basis||''), esc((r._originalText||'').slice(0,50))]);
+    });
+  });
+  var csv = '\uFEFF'+rows.map(function(r){return r.join(',');}).join('\n');
+  var blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = '헤지표지분석결과_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function esc(v) {
+  if (v===null||v===undefined) return '';
+  var s = String(v);
+  if (s.indexOf(',')>-1||s.indexOf('"')>-1||s.indexOf('\n')>-1) return '"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+</script>
+</body>
+</html>
