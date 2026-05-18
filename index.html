@@ -256,7 +256,7 @@ function getReviews() {
 
 function buildPrompt(text, lang, idx) {
   var langLabel = lang==='ko' ? '한국어' : '일본어';
-  var safe = text.replace(/[\u0000-\u001F\u007F]/g,' ').replace(/"/g,"'").replace(/\\/g,'').trim();
+  var safe = text.replace(/[\u0000-\u001F\u007F]/g,' ').replace(/"/g,'\u201c').replace(/\\/g,'').trim();
   var hg = Object.keys(HEDGE_TYPES).map(function(k){
     var v = HEDGE_TYPES[k];
     return k+'('+v.name+'): 예시: '+(lang==='ko'?v.ko:v.ja);
